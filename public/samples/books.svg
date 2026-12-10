@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect width="320" height="220" fill="#fff7ed"/>
+  <rect x="85" y="34" width="146" height="156" rx="10" fill="#ea580c" stroke="#9a3412" stroke-width="4"/>
+  <rect x="85" y="34" width="24" height="156" rx="4" fill="#1d4ed8"/>
+  <rect x="122" y="58" width="94" height="44" rx="6" fill="#ffedd5"/>
+  <text x="169" y="85" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#9a3412" text-anchor="middle">TEXTBOOK</text>
+  <rect x="122" y="120" width="80" height="10" rx="4" fill="#fed7aa"/>
+  <rect x="122" y="140" width="60" height="10" rx="4" fill="#fed7aa"/>
+  <rect x="218" y="68" width="22" height="16" rx="2" fill="#fde047"/>
+</svg>

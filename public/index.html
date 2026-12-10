@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt AI – Smart Lost and Found Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon" aria-hidden="true">🔍</span>
+        <div>
+          <span class="brand-name">FindIt AI</span>
+          <span class="brand-sub" data-i18n="brandSub">Smart Lost &amp; Found Platform</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#explore" data-i18n="navExplore">Explore Items</a>
+        <a href="#ai-match" data-i18n="navMatch">AI Image Match</a>
+        <button type="button" class="nav-btn" id="navReportLost" data-i18n="navLost">Report Lost</button>
+        <button type="button" class="nav-btn" id="navReportFound" data-i18n="navFound">Report Found</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="langToggleBtn" class="lang-btn" aria-label="Switch language">
+          <span class="lang-dot"></span>
+          <span data-i18n="langToggle">తెలుగు</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero & Bilingual Greeting Banner -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="greeting-pill" id="greetingBanner">
+            <span class="wave-icon">👋</span>
+            <div>
+              <strong id="greetingHeadline">Good Morning! Welcome to FindIt AI.</strong>
+              <p id="greetingSub" data-i18n="greetingSub">Lost something or found an item nearby? We are here to help.</p>
+            </div>
+          </div>
+
+          <span class="hero-badge" data-i18n="heroBadge">AI-Powered Campus &amp; Public Recovery</span>
+          <h1 data-i18n="heroTitle">Reuniting Lost Belongings with Their Rightful Owners</h1>
+          <p class="hero-desc" data-i18n="heroDesc">
+            Report lost or found items, match photos using AI visual similarity, search smartly in English or Telugu, and verify ownership safely.
+          </p>
+
+          <div class="hero-cta">
+            <button type="button" class="btn btn-danger" id="heroReportLost" data-i18n="btnReportLost">Report Lost Item</button>
+            <button type="button" class="btn btn-primary" id="heroReportFound" data-i18n="btnReportFound">Report Found Item</button>
+            <a href="#ai-match" class="btn btn-outline" data-i18n="btnTryMatch">AI Photo Match</a>
+          </div>
+        </div>
+
+        <!-- Live Platform Stats -->
+        <div class="stats-panel">
+          <div class="stat-card">
+            <span class="stat-value" id="statTotal">0</span>
+            <span class="stat-label" data-i18n="statTotal">Total Reports</span>
+          </div>
+          <div class="stat-card stat-lost">
+            <span class="stat-value" id="statLost">0</span>
+            <span class="stat-label" data-i18n="statLost">Lost Items</span>
+          </div>
+          <div class="stat-card stat-found">
+            <span class="stat-value" id="statFound">0</span>
+            <span class="stat-label" data-i18n="statFound">Found Items</span>
+          </div>
+          <div class="stat-card stat-verified">
+            <span class="stat-value" id="statVerified">0</span>
+            <span class="stat-label" data-i18n="statVerified">Verified / Returned</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Image Matching Studio -->
+    <section id="ai-match" class="section match-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="matchStudioTitle">AI-Based Image Matching</h2>
+            <p data-i18n="matchStudioDesc">
+              Upload a photo of your lost or found item. FindIt AI compares colors, shapes, and details against reported items.
+            </p>
+          </div>
+        </div>
+
+        <div class="match-studio card">
+          <div class="match-controls">
+            <div class="upload-box" id="matchUploadBox">
+              <img id="matchPreviewImg" class="match-preview hidden" alt="Selected item preview" />
+              <div id="matchUploadPlaceholder" class="upload-placeholder">
+                <span class="upload-icon">📷</span>
+                <p data-i18n="matchUploadLabel">Upload Item Photo</p>
+              </div>
+              <label for="matchFileInput" class="btn btn-outline btn-sm" data-i18n="matchChooseFile">Choose Image</label>
+              <input type="file" id="matchFileInput" accept="image/*" hidden />
+              <div class="sample-chips">
+                <button type="button" class="quick-chip" data-sample-img="/samples/phone.svg">📱 Phone</button>
+                <button type="button" class="quick-chip" data-sample-img="/samples/wallet.svg">👛 Wallet</button>
+                <button type="button" class="quick-chip" data-sample-img="/samples/keys.svg">🔑 Keys</button>
+              </div>
+            </div>
+
+            <div class="match-options">
+              <div class="form-group">
+                <label for="matchTargetType" data-i18n="matchLookingFor">Compare Against</label>
+                <select id="matchTargetType">
+                  <option value="found" data-i18n="matchAgainstFound">Found Items (I lost something)</option>
+                  <option value="lost" data-i18n="matchAgainstLost">Lost Items (I found something)</option>
+                  <option value="all" data-i18n="matchAgainstAll">All Items</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="matchHintInput" data-i18n="matchHintLabel">Optional Keyword / Category Hint</label>
+                <input
+                  type="text"
+                  id="matchHintInput"
+                  data-i18n-placeholder="matchHintPlaceholder"
+                  placeholder="e.g., black phone, wallet, ID card..."
+                />
+              </div>
+
+              <button type="button" id="runMatchBtn" class="btn btn-primary" data-i18n="btnRunMatch">
+                Find Visual Matches
+              </button>
+            </div>
+          </div>
+
+          <div id="matchResultsContainer" class="match-results">
+            <p class="muted-note" data-i18n="matchEmptyPrompt">
+              Upload a photo above and click "Find Visual Matches" to see ranked AI similarity results.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Smart Search & Browse Section -->
+    <section id="explore" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 data-i18n="searchSectionTitle">Smart Search &amp; Browse</h2>
+        </div>
+
+        <div class="search-toolbar card">
+          <div class="search-input-wrap">
+            <span class="search-icon">🔎</span>
+            <input
+              type="search"
+              id="smartSearchInput"
+              data-i18n-placeholder="searchPlaceholder"
+              placeholder='Search by item, color, location, or Telugu keywords (e.g., "black wallet library" or "ఫోన్")...'
+            />
+          </div>
+
+          <div class="filter-row">
+            <div class="pill-group" role="group" aria-label="Filter by report type">
+              <button type="button" class="filter-pill active" data-type="all" data-i18n="filterAll">All Items</button>
+              <button type="button" class="filter-pill" data-type="lost" data-i18n="filterLost">Lost</button>
+              <button type="button" class="filter-pill" data-type="found" data-i18n="filterFound">Found</button>
+            </div>
+
+            <div class="filter-selects">
+              <select id="categoryFilter" aria-label="Filter by category">
+                <option value="all" data-i18n="catAll">All Categories</option>
+                <option value="id-card" data-i18n="catIdCard">ID Card</option>
+                <option value="phone" data-i18n="catPhone">Mobile Phone</option>
+                <option value="wallet" data-i18n="catWallet">Wallet</option>
+                <option value="books" data-i18n="catBooks">Books</option>
+                <option value="keys" data-i18n="catKeys">Keys</option>
+                <option value="electronics" data-i18n="catElectronics">Electronics</option>
+                <option value="other" data-i18n="catOther">Other</option>
+              </select>
+
+              <button type="button" id="clearFiltersBtn" class="btn btn-outline btn-sm" data-i18n="btnClear">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="itemsGrid" class="items-grid" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Report Lost / Found Modal -->
+  <div id="reportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal-backdrop" data-close-modal="reportModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="reportModalTitle">Report a Lost Item</h3>
+        <button type="button" class="close-btn" data-close-modal="reportModal" aria-label="Close">✕</button>
+      </div>
+
+      <form id="reportForm" class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reportType" data-i18n="fieldType">Report Type</label>
+            <select id="reportType" required>
+              <option value="lost" data-i18n="filterLost">Lost</option>
+              <option value="found" data-i18n="filterFound">Found</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reportCategory" data-i18n="fieldCategory">Category</label>
+            <select id="reportCategory" required>
+              <option value="id-card" data-i18n="catIdCard">ID Card</option>
+              <option value="phone" data-i18n="catPhone">Mobile Phone</option>
+              <option value="wallet" data-i18n="catWallet">Wallet</option>
+              <option value="books" data-i18n="catBooks">Books</option>
+              <option value="keys" data-i18n="catKeys">Keys</option>
+              <option value="electronics" data-i18n="catElectronics">Electronics</option>
+              <option value="other" data-i18n="catOther">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reportTitle" data-i18n="fieldTitle">Item Name</label>
+            <input type="text" id="reportTitle" required data-i18n-placeholder="fieldTitlePlaceholder" placeholder="e.g., Blue Student ID Card" />
+          </div>
+          <div class="form-group">
+            <label for="reportColor" data-i18n="fieldColor">Color / Brand</label>
+            <input type="text" id="reportColor" data-i18n-placeholder="fieldColorPlaceholder" placeholder="e.g., Black Samsung / Brown Leather" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reportLocation" data-i18n="fieldLocation">Lost / Found Location</label>
+            <input type="text" id="reportLocation" required data-i18n-placeholder="fieldLocationPlaceholder" placeholder="e.g., Central Library 2nd Floor" />
+          </div>
+          <div class="form-group">
+            <label for="reportDate" data-i18n="fieldDate">Date</label>
+            <input type="date" id="reportDate" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reportName" data-i18n="fieldReporter">Your Name</label>
+            <input type="text" id="reportName" required data-i18n-placeholder="fieldReporterPlaceholder" placeholder="Your full name" />
+          </div>
+          <div class="form-group">
+            <label for="reportContact" data-i18n="fieldContact">Phone or Email</label>
+            <input type="text" id="reportContact" required data-i18n-placeholder="fieldContactPlaceholder" placeholder="e.g., +91 98480 12345 or email" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reportDescription" data-i18n="fieldDescription">Description</label>
+          <textarea id="reportDescription" rows="2" data-i18n-placeholder="fieldDescriptionPlaceholder" placeholder="Mention unique marks, stickers, or contents..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="reportPhoto" data-i18n="fieldPhoto">Upload Photo (Optional)</label>
+          <input type="file" id="reportPhoto" accept="image/*" />
+          <img id="reportPhotoPreview" class="form-preview hidden" alt="Upload preview" />
+        </div>
+
+        <div id="verificationSetupGroup" class="verif-setup hidden">
+          <div class="form-group">
+            <label for="reportVerifQ" data-i18n="fieldVerifQ">Ownership Verification Question (Required for Found Items)</label>
+            <input type="text" id="reportVerifQ" data-i18n-placeholder="fieldVerifQPlaceholder" placeholder="e.g., What sticker or card is inside/on the item?" />
+          </div>
+          <div class="form-group">
+            <label for="reportVerifA" data-i18n="fieldVerifA">Expected Secret Answer (Hidden from public)</label>
+            <input type="text" id="reportVerifA" data-i18n-placeholder="fieldVerifAPlaceholder" placeholder="e.g., SBI card / Mountain wallpaper" />
+          </div>
+        </div>
+
+        <p id="reportFormMsg" class="form-msg"></p>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="btnSubmitReport">Submit Report</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ownership Verification / Claim Modal -->
+  <div id="claimModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="claimModalTitle">
+    <div class="modal-backdrop" data-close-modal="claimModal"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="claimModalTitle" data-i18n="claimModalTitle">Ownership Verification</h3>
+        <button type="button" class="close-btn" data-close-modal="claimModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="muted-note" data-i18n="claimIntro">
+          Answer the finder’s verification question to prove ownership and unlock contact details.
+        </p>
+
+        <div class="question-box">
+          <span class="question-label" data-i18n="claimQuestionLabel">Verification Question</span>
+          <strong id="claimQuestionText"></strong>
+        </div>
+
+        <form id="claimForm">
+          <input type="hidden" id="claimItemId" />
+          <div class="form-group">
+            <label for="claimName" data-i18n="claimNameLabel">Your Name</label>
+            <input type="text" id="claimName" required />
+          </div>
+          <div class="form-group">
+            <label for="claimContact" data-i18n="claimContactLabel">Your Phone / Email</label>
+            <input type="text" id="claimContact" required />
+          </div>
+          <div class="form-group">
+            <label for="claimAnswer" data-i18n="claimAnswerLabel">Your Answer</label>
+            <input type="text" id="claimAnswer" required data-i18n-placeholder="claimAnswerPlaceholder" placeholder="Enter the exact detail..." />
+          </div>
+          <div class="form-group">
+            <label for="claimExtra" data-i18n="claimExtraLabel">Additional Proof (Optional)</label>
+            <input type="text" id="claimExtra" data-i18n-placeholder="claimExtraPlaceholder" placeholder="Any extra identifying mark or time lost..." />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" data-i18n="btnVerifySubmit">Verify &amp; Claim Item</button>
+        </form>
+
+        <div id="claimResultBox" class="claim-result hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Greeting & Help Assistant Widget -->
+  <div class="assistant-widget" id="assistantWidget">
+    <button type="button" class="assistant-fab" id="assistantToggleBtn" aria-expanded="false">
+      <span>💬</span>
+      <span data-i18n="assistantTitle">FindIt AI Assistant</span>
+    </button>
+
+    <div class="assistant-panel hidden" id="assistantPanel">
+      <div class="assistant-header">
+        <div>
+          <strong data-i18n="assistantTitle">FindIt AI Assistant</strong>
+          <small data-i18n="assistantSubtitle">English &amp; తెలుగు Greeting &amp; Help</small>
+        </div>
+        <button type="button" class="close-btn" id="assistantCloseBtn" aria-label="Close assistant">✕</button>
+      </div>
+
+      <div class="assistant-messages" id="assistantMessages"></div>
+
+      <div class="assistant-quick">
+        <button type="button" class="quick-chip" data-msg="Hi" data-i18n="quickHi">Say Hi</button>
+        <button type="button" class="quick-chip" data-msg="నమస్కారం" data-i18n="quickTelugu">నమస్కారం</button>
+        <button type="button" class="quick-chip" data-msg="I lost an item" data-i18n="quickLost">I lost an item</button>
+        <button type="button" class="quick-chip" data-msg="I found an item" data-i18n="quickFound">I found an item</button>
+      </div>
+
+      <form id="assistantForm" class="assistant-input-row">
+        <input
+          type="text"
+          id="assistantInput"
+          data-i18n-placeholder="assistantPlaceholder"
+          placeholder='Type Hi, నమస్కారం, or "I lost my phone"...'
+        />
+        <button type="submit" class="btn btn-primary btn-sm" data-i18n="assistantSend">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>FindIt AI – Smart Lost and Found Platform • English &amp; తెలుగు</p>
+    </div>
+  </footer>
+
+  <script src="/i18n.js"></script>
+  <script src="/ai.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
