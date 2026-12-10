@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect width="320" height="220" rx="16" fill="#fee2e2"/>
+  <rect x="64" y="86" width="96" height="36" rx="12" fill="#dc2626" stroke="#991b1b" stroke-width="3"/>
+  <circle cx="154" cy="104" r="16" fill="none" stroke="#64748b" stroke-width="6"/>
+  <path d="M168 102 L242 84 L242 96 L228 98 L228 108 L216 108 L216 98 L170 110 Z" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+  <path d="M166 112 L236 138 L230 148 L216 142 L212 150 L200 145 L204 137 L162 120 Z" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+  <text x="108" y="108" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#ffffff">KEYS</text>
+</svg>

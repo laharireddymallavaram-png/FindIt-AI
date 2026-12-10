@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt AI – Smart Lost and Found Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <!-- Optional AI Vision (MobileNet) with automatic local fallback if offline -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon" aria-hidden="true">🔍</span>
+        <div>
+          <strong data-i18n="brandName">FindIt AI</strong>
+          <small data-i18n="brandTagline">Smart Lost & Found Platform</small>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#browse-section" data-i18n="navBrowse">Browse & Search</a>
+        <button type="button" class="nav-btn" id="navReportLostBtn" data-i18n="navReportLost">Report Lost</button>
+        <button type="button" class="nav-btn" id="navReportFoundBtn" data-i18n="navReportFound">Report Found</button>
+        <a href="#ai-match-section" data-i18n="navAiMatch">AI Image Match</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="langToggleBtn" class="lang-toggle" aria-label="Switch language">
+          🌐 <span data-i18n="langLabel">తెలుగు</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero & Time-Aware Greeting Banner -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="greeting-pill" id="heroGreetingPill">Welcome to FindIt AI!</div>
+          <span class="hero-badge" data-i18n="heroBadge">AI-Powered Campus & Public Lost & Found</span>
+          <h1 data-i18n="heroTitle">Lost something important? Let AI help reunite it.</h1>
+          <p class="hero-sub" data-i18n="heroSubtitle">
+            Report lost or found belongings in seconds, match items with AI image recognition, search smartly in English or Telugu, and verify true ownership safely.
+          </p>
+          <div class="hero-ctas">
+            <button type="button" class="btn btn-danger" id="heroLostBtn">
+              <span>📢</span> <span data-i18n="btnReportLost">Report Lost Item</span>
+            </button>
+            <button type="button" class="btn btn-success" id="heroFoundBtn">
+              <span>🤝</span> <span data-i18n="btnReportFound">Report Found Item</span>
+            </button>
+            <a href="#ai-match-section" class="btn btn-primary">
+              <span>🤖</span> <span data-i18n="btnAiMatch">AI Image Match</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="stats-panel">
+          <div class="stat-card">
+            <span class="stat-num" id="statTotal">0</span>
+            <span class="stat-label" data-i18n="statTotal">Total Reports</span>
+          </div>
+          <div class="stat-card stat-lost">
+            <span class="stat-num" id="statLost">0</span>
+            <span class="stat-label" data-i18n="statLost">Lost Items</span>
+          </div>
+          <div class="stat-card stat-found">
+            <span class="stat-num" id="statFound">0</span>
+            <span class="stat-label" data-i18n="statFound">Found Items</span>
+          </div>
+          <div class="stat-card stat-verified">
+            <span class="stat-num" id="statVerified">0</span>
+            <span class="stat-label" data-i18n="statVerified">Verified Claims</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Smart Search & Live Feed Section -->
+    <section id="browse-section" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 data-i18n="searchTitle">Smart Search & Live Feed</h2>
+        </div>
+
+        <div class="search-toolbar card">
+          <div class="search-input-wrap">
+            <span class="search-icon">🔎</span>
+            <input
+              type="text"
+              id="searchInput"
+              data-i18n-placeholder="searchPlaceholder"
+              placeholder="Search by item, keyword, color, or location..."
+            />
+          </div>
+
+          <div class="filter-row">
+            <div class="pill-group" role="group" aria-label="Filter by status">
+              <button type="button" class="pill active" data-type-filter="all" data-i18n="filterAll">All Items</button>
+              <button type="button" class="pill" data-type-filter="lost" data-i18n="filterLost">Lost</button>
+              <button type="button" class="pill" data-type-filter="found" data-i18n="filterFound">Found</button>
+            </div>
+
+            <div class="filter-controls">
+              <select id="categoryFilter" aria-label="Category filter">
+                <option value="all" data-i18n="filterCategoryAll">All Categories</option>
+                <option value="id_card" data-i18n="cat_id_card">ID Card</option>
+                <option value="mobile" data-i18n="cat_mobile">Mobile Phone</option>
+                <option value="wallet" data-i18n="cat_wallet">Wallet</option>
+                <option value="books" data-i18n="cat_books">Books & Notes</option>
+                <option value="keys" data-i18n="cat_keys">Keys</option>
+                <option value="other" data-i18n="cat_other">Other</option>
+              </select>
+
+              <input
+                type="text"
+                id="locationFilter"
+                data-i18n-placeholder="filterLocationPlaceholder"
+                placeholder="Filter by location..."
+              />
+
+              <button type="button" class="btn btn-outline btn-sm" id="resetFiltersBtn" data-i18n="btnClearFilters">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="itemsGrid" class="items-grid"></div>
+        <div id="emptyItemsState" class="empty-state hidden" data-i18n="noItemsFound">
+          No matching items found. Try another keyword or reset filters.
+        </div>
+      </div>
+    </section>
+
+    <!-- AI-Based Image Matching Section -->
+    <section id="ai-match-section" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 data-i18n="aiSectionTitle">AI-Based Image Matching</h2>
+          <p class="section-desc" data-i18n="aiSectionDesc">
+            Upload a photo of a lost or found item (or pick an existing item) to find visually similar belongings.
+          </p>
+        </div>
+
+        <div class="ai-workspace card">
+          <div class="ai-controls">
+            <div class="upload-box" id="aiUploadBox">
+              <label for="aiImageInput" class="upload-label">
+                <span class="upload-icon">📷</span>
+                <strong data-i18n="aiUploadLabel">Upload Item Photo to Match</strong>
+                <input type="file" id="aiImageInput" accept="image/*" hidden />
+              </label>
+              <img id="aiPreviewImg" class="ai-preview hidden" alt="Selected item preview" />
+            </div>
+
+            <div class="ai-options">
+              <label class="field">
+                <span data-i18n="aiTargetTypeLabel">Search Against</span>
+                <select id="aiTargetType">
+                  <option value="all" data-i18n="aiTargetAll">All Items</option>
+                  <option value="found" data-i18n="aiTargetFound">Found Items Only</option>
+                  <option value="lost" data-i18n="aiTargetLost">Lost Items Only</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span data-i18n="aiOrSelectExisting">Or quick-test with an existing item:</span>
+                <select id="aiSampleSelect">
+                  <option value="">-- Select --</option>
+                </select>
+              </label>
+
+              <button type="button" class="btn btn-primary" id="runAiMatchBtn">
+                <span>✨</span> <span data-i18n="aiRunMatchBtn">Run AI Image Match</span>
+              </button>
+
+              <div id="aiEngineBadge" class="engine-badge hidden"></div>
+            </div>
+          </div>
+
+          <div id="aiMatchResults" class="ai-results">
+            <p class="muted-center" data-i18n="aiNoMatches">Upload or select an image above to discover matching items.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Report Lost / Found Modal -->
+  <div id="reportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal-backdrop" data-close-modal="reportModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="reportModalTitle" data-i18n="reportLostTitle">Report a Lost Item</h3>
+        <button type="button" class="icon-close" data-close-modal="reportModal" aria-label="Close">✕</button>
+      </div>
+
+      <form id="reportForm" class="modal-body form-grid">
+        <input type="hidden" id="reportType" value="lost" />
+
+        <div class="type-switcher">
+          <button type="button" class="type-pill active" data-report-type="lost" data-i18n="filterLost">Lost</button>
+          <button type="button" class="type-pill" data-report-type="found" data-i18n="filterFound">Found</button>
+        </div>
+
+        <label class="field">
+          <span data-i18n="fieldTitle">Item Name / Title *</span>
+          <input type="text" id="reportTitle" required />
+        </label>
+
+        <div class="two-col">
+          <label class="field">
+            <span data-i18n="fieldCategory">Category *</span>
+            <select id="reportCategory" required>
+              <option value="id_card" data-i18n="cat_id_card">ID Card</option>
+              <option value="mobile" data-i18n="cat_mobile">Mobile Phone</option>
+              <option value="wallet" data-i18n="cat_wallet">Wallet</option>
+              <option value="books" data-i18n="cat_books">Books & Notes</option>
+              <option value="keys" data-i18n="cat_keys">Keys</option>
+              <option value="other" data-i18n="cat_other">Other</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span data-i18n="fieldDate">Date *</span>
+            <input type="date" id="reportDate" required />
+          </label>
+        </div>
+
+        <label class="field">
+          <span data-i18n="fieldLocation">Location (Lost / Found) *</span>
+          <input type="text" id="reportLocation" required />
+        </label>
+
+        <label class="field">
+          <span data-i18n="fieldDescription">Description (color, brand, marks) *</span>
+          <textarea id="reportDescription" rows="3" required></textarea>
+        </label>
+
+        <div class="two-col">
+          <label class="field">
+            <span data-i18n="fieldReporterName">Your Name *</span>
+            <input type="text" id="reportName" required />
+          </label>
+
+          <label class="field">
+            <span data-i18n="fieldContactInfo">Contact Info (Phone / Email / Desk) *</span>
+            <input type="text" id="reportContact" required />
+          </label>
+        </div>
+
+        <div class="field">
+          <span data-i18n="fieldPhoto">Upload Photo (for AI Image Matching)</span>
+          <input type="file" id="reportPhotoInput" accept="image/*" />
+          <img id="reportPhotoPreview" class="form-photo-preview hidden" alt="Upload preview" />
+        </div>
+
+        <div class="secret-box">
+          <label class="field">
+            <span data-i18n="fieldSecretQuestion">Ownership Verification Question</span>
+            <input type="text" id="reportSecretQ" placeholder="e.g., What are the last 3 digits on the card?" />
+          </label>
+          <label class="field">
+            <span data-i18n="fieldSecretAnswer">Secret Answer (kept private for auto-verification)</span>
+            <input type="text" id="reportSecretA" placeholder="e.g., 408" />
+          </label>
+          <small class="hint-text" data-i18n="secretHint">
+            Example Question: "What sticker is on the back?" | Answer: "sunflower". Hidden from public view.
+          </small>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="reportModal" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnSubmitReport">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Item Detail & Ownership Verification Modal -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-backdrop" data-close-modal="detailModal"></div>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 id="detailModalTitle" data-i18n="modalItemDetails">Item Details & Ownership Verification</h3>
+        <button type="button" class="icon-close" data-close-modal="detailModal" aria-label="Close">✕</button>
+      </div>
+      <div id="detailModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Floating Greeting Response Assistant -->
+  <div class="assistant-wrapper">
+    <div id="assistantPanel" class="assistant-panel hidden" aria-live="polite">
+      <div class="assistant-head">
+        <div>
+          <strong data-i18n="assistantTitle">FindIt AI Assistant</strong>
+          <span class="online-dot"></span>
+        </div>
+        <button type="button" class="icon-close light" id="closeAssistantBtn" aria-label="Close assistant">✕</button>
+      </div>
+
+      <div id="assistantMessages" class="assistant-messages"></div>
+
+      <div class="assistant-chips">
+        <button type="button" class="chip" data-chip-key="chipHi" data-i18n="chipHi">Hi!</button>
+        <button type="button" class="chip" data-chip-key="chipNamaskaram" data-i18n="chipNamaskaram">నమస్కారం</button>
+        <button type="button" class="chip" data-chip-key="chipHowReport" data-i18n="chipHowReport">How to report?</button>
+        <button type="button" class="chip" data-chip-key="chipHowVerify" data-i18n="chipHowVerify">How does verification work?</button>
+      </div>
+
+      <form id="assistantForm" class="assistant-input-row">
+        <input
+          type="text"
+          id="assistantInput"
+          data-i18n-placeholder="assistantPlaceholder"
+          placeholder="Type Hi, Namaskaram, or ask for help..."
+        />
+        <button type="submit" class="btn btn-primary btn-sm" data-i18n="assistantSend">Send</button>
+      </form>
+    </div>
+
+    <button type="button" id="assistantFab" class="assistant-fab" aria-label="Open FindIt AI Assistant">
+      <span>💬</span>
+      <span class="fab-label">AI Help</span>
+    </button>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/search.js"></script>
+  <script src="/js/ai-matcher.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

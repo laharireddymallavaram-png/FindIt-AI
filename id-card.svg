@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect width="320" height="220" rx="16" fill="#eef4ff"/>
+  <path d="M135 0 L160 44 L185 0" fill="none" stroke="#1d4ed8" stroke-width="10"/>
+  <rect x="65" y="42" width="190" height="130" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="3"/>
+  <rect x="65" y="42" width="190" height="32" rx="12" fill="#2563eb"/>
+  <text x="160" y="63" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff">STUDENT ID CARD</text>
+  <rect x="82" y="88" width="48" height="58" rx="6" fill="#dbeafe" stroke="#60a5fa" stroke-width="2"/>
+  <circle cx="106" cy="108" r="10" fill="#3b82f6"/>
+  <path d="M90 138 Q106 122 122 138" fill="#3b82f6"/>
+  <rect x="142" y="92" width="94" height="10" rx="4" fill="#1e3a8a"/>
+  <rect x="142" y="110" width="76" height="8" rx="4" fill="#93c5fd"/>
+  <rect x="142" y="126" width="84" height="8" rx="4" fill="#bfdbfe"/>
+  <rect x="142" y="142" width="54" height="8" rx="4" fill="#60a5fa"/>
+</svg>
